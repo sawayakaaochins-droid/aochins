@@ -182,8 +182,8 @@ function v(x,asc){return x===null||x===undefined?[asc?1e9:-1,"-"]:x}
 function fx(x,text,asc){return x===null?[asc?1e9:-1,"-"]:[x,text]}
 function known(){for(var i=0;i<arguments.length;i++)if(arguments[i]===null||arguments[i]===undefined)return false;return true}
 function qualify(rows){return period==="通算"?100:Math.max.apply(null,[0].concat(rows.map(function(p){return p.g||0})))}
-// 規定投球回: 通算は100回、年度は試合数と同じ回数(アウト数で返す)
-function qualifyOuts(){return period==="通算"?300:Math.max.apply(null,[shown().length].concat(batting().map(function(p){return p.g||0})))*3}
+// 規定投球回: 年度は試合数÷3(端数切り捨て)、通算は100回(アウト数で返す)
+function qualifyOuts(){return period==="通算"?300:Math.floor(Math.max.apply(null,[shown().length].concat(batting().map(function(p){return p.g||0})))/3)*3}
 function batting(){
  return totals("bat",BF,gameBat).map(function(p){
   var avg=p.ab?p.h/p.ab:null;
@@ -333,7 +333,7 @@ function leaderCard(){
  var bat=totals("bat",BF,gameBat),pit=totals("pit",PF,gamePit),n=shown().length;
  period=keep;
  var games_=Math.max.apply(null,[n].concat(bat.map(function(p){return p.g||0})));
- var needPa=games_,needOuts=games_*3;
+ var needPa=games_,needOuts=Math.floor(games_/3)*3;
  var int_=function(x){return x},count=function(f){return function(p){return p[f]||null}};
  var body_=side==="打者"
   ?ranking("打率",bat,function(p){return p.ab&&p.pa>=needPa?p.h/p.ab:null},rate)+ranking("本塁打",bat,count("hr"),int_)+ranking("打点",bat,count("rbi"),int_)+ranking("盗塁",bat,count("sb"),int_)+

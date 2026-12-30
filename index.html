@@ -125,6 +125,7 @@ details{margin-top:20px}summary{cursor:pointer;font-weight:700;padding:8px 0}
 .bars li{grid-template-columns:8.5em 1fr 2.2em 3em}
 .legend span{display:inline-flex;align-items:center;gap:5px;color:#44546a}
 .legend i{width:10px;height:10px;border-radius:50%}
+.nw{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -210,7 +211,7 @@ function star(g){var r=mark(g),i=["勝","分","敗"].indexOf(r);
  return i<0?r:[i,'<span class="star s'+i+'" role="img" aria-label="'+r+'">'+"○△●"[i]+"</span>"]}
 function record(list){
  var c=function(r){return list.filter(function(g){return mark(g)===r}).length},w=c("勝"),l=c("敗");
- return list.length+"試合 "+w+"勝"+l+"敗"+c("分")+"分"+(w+l?"（勝率"+rate(w/(w+l))+"）":"")}
+ return list.length+"試合 "+w+"勝"+l+"敗"+c("分")+"分"+(w+l?"<span class=\"nw\">（勝率"+rate(w/(w+l))+"）</span>":"")}
 function cell(c){return Array.isArray(c)?c[1]:esc(c)}
 function val(c){return Array.isArray(c)?c[0]:c}
 function table(head,rows){
@@ -366,8 +367,8 @@ function rosterTable(list){
 function roster(){
  if(!members.length){view.innerHTML='<p class="note">選手が登録されていません。</p>';return}
  var ys=years().slice(0,3),m=recentNames(ys);
- var group=function(title,list){return list.length?"<h3>"+title+"（"+list.length+"人）</h3>"+rosterTable(list):""};
- view.innerHTML=group("グラウンドに出ているメンバー（"+ys[ys.length-1]+"〜"+ys[0]+"年）",members.filter(function(x){return m[x.key]}))+
+ var group=function(title,list,sub){return list.length?"<h3>"+title+"<span class=\"nw\">（"+(sub?sub+"・":"")+list.length+"人）</span></h3>"+rosterTable(list):""};
+ view.innerHTML=group("グラウンドに出ているメンバー",members.filter(function(x){return m[x.key]}),ys[ys.length-1]+"〜"+ys[0]+"年")+
   group("いつでもおかえり",members.filter(function(x){return !m[x.key]}))+
   '<p class="note">選手を押すと、成績とタイトルを表示します。</p>'}
 // ---- タイトル ----
@@ -526,7 +527,7 @@ view.addEventListener("click",function(e){
  else if(s){var i=+s.dataset.sort;if(i===key)dir=-dir;else{key=i;dir=(["選手","背番号","相手","失点率","失点","失策","区分","大会名"].indexOf(COLS[tab][i])>=0||(tab==="打撃"&&COLS[tab][i]==="三振")||(tab==="投手"&&(COLS[tab][i]==="四死球"||COLS[tab][i]==="被安打")))?1:-1}draw()}
  else if(g){open=g.dataset.game;draw();scrollTo(0,0)}
  else if(e.target.closest("[data-back]")){if(history.state&&history.state.d)history.back();else{open=null;player=null;draw()}}});
-view.addEventListener("input",function(e){if(e.target.id!=="opp")return;opp=e.target.value;var rows=gameRows();sortRows(rows);view.querySelector("tbody").innerHTML=body(rows);document.getElementById("count").textContent=record(found())});
+view.addEventListener("input",function(e){if(e.target.id!=="opp")return;opp=e.target.value;var rows=gameRows();sortRows(rows);view.querySelector("tbody").innerHTML=body(rows);document.getElementById("count").innerHTML=record(found())});
 view.addEventListener("change",function(e){if(e.target.id==="type"){type=e.target.value;draw()}else if(e.target.id==="q"){onlyQ=e.target.checked;draw()}else if(e.target.id==="qp"){onlyQP=e.target.checked;draw()}else if(e.target.id==="syear"){syear=e.target.value;draw()}else if(e.target.id==="tyear"){tyear=e.target.value;draw()}else if(e.target.id==="tname"){tname=e.target.value;draw()}else if(e.target.id==="period"){period=e.target.value;draw()}});
 var API="https://script.google.com/macros/s/AKfycbzyOTOo_VTsdkcCxmEaf50LT583hW_9ld5F_N6Hi60m9sBc8y_aaqsRCubo2VXsd3h4/exec?api=1";
 // 「助っ人村野ei」→「村野（エイスマン）」。末尾2文字は所属チーム。チームが増えたらここに足す
@@ -541,7 +542,7 @@ function onData(d,keep){
  games=d.games;members=d.members;titles=d.titles;past=d.past;numbers=d.numbers;
  if(!keep){period=years()[0]||"通算";fromUrl()}
  var all=games.concat(past.games),first=all.map(function(g){return g.id.slice(0,4)}).sort()[0];
- document.getElementById("rec").textContent=all.length?first+"年以降 "+record(all):"";
+ document.getElementById("rec").innerHTML=all.length?first+"年以降 "+record(all):"";
  draw()}
 function onFail(e){view.textContent="読み込めませんでした。時間をおいて再読み込みしてください。（"+e.message+"）"}
 // Apps Script上ではそのまま読み込む。

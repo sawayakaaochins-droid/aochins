@@ -92,6 +92,9 @@ details{margin-top:20px}summary{cursor:pointer;font-weight:700;padding:8px 0}
 .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
 .card h2{margin:0;background:var(--board);color:#fff;font-size:1rem}
+.card h2.plain{padding:12px 14px}
+.share{margin:8px 0}.share a{display:block;text-align:center;padding:10px;border-radius:6px;background:#06c755;color:#fff;font-weight:700;text-decoration:none}
+.hl{margin:8px 0;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.hl div{display:flex;gap:10px;padding:2px 0}.hl dt{min-width:5em;font-weight:700}.hl dd{margin:0}
 .card h2 button{display:flex;justify-content:space-between;width:100%;padding:12px 14px;background:none;border:0;color:#fff;font-weight:700}
 .recent{list-style:none;margin:0;padding:0}.recent li+li{border-top:1px solid var(--line)}
 .recent button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 14px;background:none;border:0;text-align:left}
@@ -281,6 +284,22 @@ function videos(g){
  var names=["フルバージョン","Todaysヒット","ハイライト"].filter(function(n){return g.videos&&g.videos[n]});
  if(!names.length)return "";
  return '<p class="videos">'+names.map(function(n){return '<a href="'+esc(g.videos[n])+'" target="_blank" rel="noopener">▶ '+n+"</a>"}).join("")+"</p>"}
+// ---- LINEで送る ----
+var SITE="https://sawayakaaochins-droid.github.io/aochins/";
+function share(kind,id,text){
+ var e=encodeURIComponent,url=SITE+"#"+kind+"="+e(id);
+ return '<p class="share"><a href="https://social-plugins.line.me/lineit/share?url='+e(url)+"&amp;text="+e(text)+'" target="_blank" rel="noopener">LINEで送る</a></p>'}
+function shareGame(g){
+ var r=mark(g);
+ return share("game",g.key||g.id,"アオチンズ "+g.score[0]+"-"+g.score[1]+" "+g.opp+"（"+g.date+(r==="勝"?" 勝ち":r==="敗"?" 負け":r==="分"?" 引き分け":"")+"）")}
+// 勝敗投手と本塁打。該当がなければ何も出さない
+function highlights(g,lines){
+ var rows=[],who=function(f){return g.pit.filter(function(p){return p[f]}).map(function(p){return esc(p.name)}).join("、")};
+ [["勝","w"],["敗","l"],["S","sp"]].forEach(function(x){var n=who(x[1]);if(n)rows.push([x[0]==="S"?"セーブ":x[0]+"投手",n])});
+ var hr={},order=[];
+ g.bat.forEach(function(b,i){var n=lines[i].hr;if(!n)return;if(!hr[b.name]){hr[b.name]=0;order.push(b.name)}hr[b.name]+=n});
+ if(order.length)rows.push(["本塁打",order.map(function(n){return esc(n)+(hr[n]>1?" "+hr[n]+"本":"")}).join("、")]);
+ return rows.length?'<dl class="hl">'+rows.map(function(r){return "<div><dt>"+r[0]+"</dt><dd>"+r[1]+"</dd></div>"}).join("")+"</dl>":""}
 function detail(g){
  var inn=byInning(g),lines=g.bat.map(function(b){return line(b.codes)});
  var cols=inn?g.turns.length:Math.max.apply(null,[1].concat(g.bat.map(function(b){return b.codes.filter(String).length})));
@@ -295,7 +314,7 @@ function detail(g){
   var er=0,outs=0;
   games.forEach(function(x){if(x.id<=g.id)x.pit.forEach(function(y){if(y.name===p.name&&y.no===p.no){er+=y.er;outs+=y.outs}})});
   return ["<td>"+esc(p.name)+"</td>"].concat([p.w?"勝":p.l?"敗":p.sp?"S":"",outs&&p.name!=="助っ人"?(er*21/outs).toFixed(2):"-",ip(p.outs),p.bf,p.h,p.k,p.bb,p.hbp,p.r,p.er].map(td))});
- view.innerHTML='<div class="gd">'+backButton()+board(g)+videos(g)+
+ view.innerHTML='<div class="gd">'+backButton()+board(g)+highlights(g,lines)+videos(g)+shareGame(g)+
   "<h3>打撃成績</h3>"+boxTable(["選手名","打率","打数","安打","打点","三振","四球","死球","盗塁","失策","本塁打"].concat(heads),rows,foot)+
   '<p class="note"><span style="color:#c8102e">赤字</span>は安打、<span style="color:#1c5fa8">青字</span>は四死球、<strong>太字の①〜④</strong>は打点です。表は横にスクロールできます。</p>'+
   "<h3>投手成績</h3>"+boxTable(["選手名","勝敗","防御率","投球回","打者","被安打","奪三振","四球","死球","失点","自責点"],pit)+"</div>"}
@@ -343,6 +362,24 @@ function leaderCard(){
    '<p class="note">失点率は投球回'+ip(needOuts)+"回以上が対象です。</p>";
  return '<section class="card">'+cardHead("個人成績（"+lyear+"年）",side==="打者"?"打撃":"投手")+'<div class="lead"><div class="seg">'+
   ["打者","投手"].map(function(s){return '<button data-side="'+s+'" aria-pressed="'+(s===side)+'">'+s+"</button>"}).join("")+"</div>"+body_+"</div></section>"}
+// ---- 節目の記録 ----
+// [表示名, 打撃か投手か, 項目, 何ごとの節目か, あといくつから表示するか, 単位]
+var MILES=[["安打","bat","h",50,10,"本"],["本塁打","bat","hr",10,3,"本"],["打点","bat","rbi",50,10,"打点"],["盗塁","bat","sb",50,5,"個"],["勝利","pit","w",10,3,"勝"],["奪三振","pit","k",100,15,"個"]],MILE_MAX=8,mileAll=false,fromHome=false;
+function milestones(){
+ var active=recentNames(years().slice(0,3)),keep=period;period="通算";
+ var sums={bat:totals("bat",BF,gameBat),pit:totals("pit",PF,gamePit)};
+ period=keep;
+ var list=[];
+ MILES.forEach(function(m){sums[m[1]].forEach(function(p){
+  var x=p[m[2]],who=members.filter(function(y){return y.key===p.name})[0];
+  if(!who||!x)return;
+  var goal=(Math.floor(x/m[3])+1)*m[3],left=goal-x;
+  if(left<=m[4])list.push({key:who.key,name:who.name,text:"通算"+goal+(m[0]==="勝利"?"勝":m[0])+"まで",left:"あと"+left+m[5],rank:left/m[4],on:active[p.name]?1:0,goal:goal/m[3]})})});
+ return list.sort(function(a,b){return a.rank-b.rank||b.on-a.on||b.goal-a.goal})}
+function mileCard(){
+ var list=milestones();
+ return list.length?'<section class="card">'+'<h2 class="plain">節目の記録</h2>'+'<ul class="recent">'+(mileAll?list:list.slice(0,MILE_MAX)).map(function(m){
+  return '<li><button data-player="'+esc(m.key)+'"><span><span class="d">'+esc(m.text)+"</span>"+esc(m.name)+'</span><span class="sc">'+esc(m.left)+"</span></button></li>"}).join("")+"</ul>"+(list.length>MILE_MAX?'<button class="more" data-mileall="1" aria-expanded="'+mileAll+'">'+(mileAll?"閉じる ▲":"ほか"+(list.length-MILE_MAX)+"件を表示 ▼")+"</button>":"")+"</section>":""}
 // チーム紹介。文章やリンクを変えるときはここを直す
 var INTRO='<section class="card intro">'+
  '<p>さわやかアオチンズは清瀬市を中心に東京西部から埼玉近辺で土日祝に楽しくテキトウに、ときに熱く活動しています。</p>'+
@@ -353,7 +390,7 @@ var INTRO='<section class="card intro">'+
  '<p class="catch">It\'s so cool!!<br>We are AOCHINS!!!</p></section>';
 function home(){
  var all=games.concat(past.games);
- view.innerHTML='<div class="dash"><div>'+recentCard(all)+teamCard(all)+"</div><div>"+leaderCard()+"</div></div>"+INTRO}
+ view.innerHTML='<div class="dash"><div>'+recentCard(all)+teamCard(all)+"</div><div>"+leaderCard()+mileCard()+"</div></div>"+INTRO}
 // ---- 選手名鑑 ----
 // 直近3年(記録のある年で数える)に出場した選手を上に、ほかの選手を下に分ける
 function recentNames(ys){
@@ -459,8 +496,8 @@ function tendency(key){
    return "<li><span>"+k[0]+'</span><i><b style="width:'+(all.length?left[i]*100/all.length:0)+"%;background:"+k[2]+'"></b></i><em>'+left[i]+"</em><em>"+percent(left[i],all.length)+"</em></li>"}).join("")+"</ul></div>"+
   '<p class="note">スコアシートから入力した試合だけの集計です。図の丸の色は打球の種類と安打の数を表します。安打の打球の種類は、記録がある打席だけフライ・ライナー・ゴロにも数えます。左・中・右などの割合は、「安打」を選んでも全打球の値です。</p>'}
 function profile(m){
- view.innerHTML='<div class="gd"><button class="link back" data-back="1">← 選手名鑑に戻る</button>'+
-  '<div class="board"><p class="when">背番号 '+esc(m.no||"-")+'</p><p class="pname">'+esc(m.name)+'</p><p class="when">'+esc([m.pos,m.hand?"投打 "+m.hand:""].filter(String).join("　"))+"</p></div>"+
+ view.innerHTML='<div class="gd"><button class="link back" data-back="1">← '+(fromHome?"トップ":"選手名鑑")+'に戻る</button>'+
+  '<div class="board"><p class="when">背番号 '+esc(m.no||"-")+'</p><p class="pname">'+esc(m.name)+'</p><p class="when">'+esc([m.pos,m.hand?"投打 "+m.hand:""].filter(String).join("　"))+"</p></div>"+share("player",m.key,m.name+"の成績｜さわやかアオチンズスコアブック")+
   "<h3>打撃成績</h3>"+yearly(batting,COLS.打撃,m.key)+
   "<h3>打球方向と結果</h3>"+tendency(m.key)+
   "<h3>投手成績</h3>"+yearly(pitching,COLS.投手,m.key)+
@@ -468,7 +505,7 @@ function profile(m){
   "<h3>タイトル</h3>"+playerTitles(m.key)+"</div>"}
 // ブログから取り込んだ試合の詳細(スコアと動画のみ)
 function pastDetail(g){
- view.innerHTML='<div class="gd">'+backButton()+board(g)+videos(g)+(hasVideo(g)?"":'<p class="note">この試合の動画は登録されていません。</p>')+"</div>"}
+ view.innerHTML='<div class="gd">'+backButton()+board(g)+videos(g)+(hasVideo(g)?"":'<p class="note">この試合の動画は登録されていません。</p>')+shareGame(g)+"</div>"}
 function draw(){
  var g=games.concat(past.games).filter(function(x){return (x.key||x.id)===open})[0];
  g?(g.bat?detail(g):pastDetail(g)):tab==="トップ"?home():tab==="選手名鑑"?(function(){var m=members.filter(function(x){return x.key===player})[0];m?profile(m):roster()})():tab==="タイトル"?awards():list();
@@ -514,12 +551,13 @@ SUBS.forEach(function(s){addButton(subnav,s[1],s[0],function(){return s[0]})});
 view.addEventListener("click",function(e){
  var s=e.target.closest("[data-sort]"),g=e.target.closest("[data-game]");
  var sp=e.target.closest("[data-spray]");
+ if(e.target.closest("[data-mileall]")){mileAll=!mileAll;draw();return}
  if(e.target.closest("[data-teamall]")){teamAll=!teamAll;draw();return}
  if(sp){spray=sp.dataset.spray;draw();return}
  var tv=e.target.closest("[data-tview]");
  if(tv){tview=tv.dataset.tview;draw();return}
  var pl=e.target.closest("[data-player]");
- if(pl){player=pl.dataset.player;draw();scrollTo(0,0);return}
+ if(pl){fromHome=tab==="トップ";tab="選手名鑑";player=pl.dataset.player;draw();scrollTo(0,0);return}
  var go=e.target.closest("[data-go]"),sd=e.target.closest("[data-side]");
  // 個人成績・試合結果の見出しから、同じ期間のタブへ
  if(go){tab=go.dataset.go;if(tab!=="試合")period=lyear;key=null;open=null;draw();scrollTo(0,0)}

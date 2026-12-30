@@ -176,7 +176,11 @@ function totals(kind,fields,fromGame){
  var m={},career={};
  var put=function(o){add(m[o.name]||(m[o.name]={name:o.name}),o,fields)};
  past[kind].forEach(function(r){if(r.year==="通算")career[r.name]=1});
+ // 投手の奪三振は、通算表と年度別の合計(2025年まで)の大きい方を通算にする
+ var ks={};
+ if(kind==="pit")past.pit.forEach(function(r){if(r.year!=="通算"&&+r.year<=2025)ks[r.name]=(ks[r.name]||0)+(Number(r.k)||0)});
  past[kind].forEach(function(r){
+  if(period==="通算"&&r.year==="通算"&&ks[r.name]>(Number(r.k)||0))r=Object.assign({},r,{k:ks[r.name]});
   if(period==="通算"){if(r.year==="通算"||(r.year!=="通算"&&(+r.year>2025||!career[r.name])))put(r)}
   else if(r.year===period)put(r)});
  games.forEach(function(g){

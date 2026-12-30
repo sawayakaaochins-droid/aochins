@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>さわやかアオチンズスコアブック</title>
+<meta name="description" content="草野球チーム「さわやかアオチンズ」の試合結果と個人成績">
+<meta property="og:type" content="website">
+<meta property="og:title" content="さわやかアオチンズスコアブック">
+<meta property="og:description" content="草野球チーム「さわやかアオチンズ」の試合結果と個人成績">
+<meta property="og:url" content="https://sawayakaaochins-droid.github.io/aochins/">
+<meta property="og:image" content="https://sawayakaaochins-droid.github.io/aochins/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10365c">
+<meta name="apple-mobile-web-app-title" content="アオチンズ">
+<link rel="icon" type="image/png" href="https://sawayakaaochins-droid.github.io/aochins/icon.png">
+<link rel="apple-touch-icon" href="https://sawayakaaochins-droid.github.io/aochins/icon.png">
 <style>
 :root{color-scheme:light;--bg:#f3f6f9;--panel:#fff;--ink:#14263d;--sub:#56687f;--line:#d6dfe9;--board:#10365c;--mark:#ffd447;--hi:#e8f1fb}
 *{box-sizing:border-box}
@@ -11,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Hirag
 header{background:var(--board);color:#fff;padding:20px 16px;border-bottom:5px solid var(--mark)}
 .wrap{max-width:860px;margin:auto}
 h1{margin:0;font-size:1.45rem;word-break:keep-all;overflow-wrap:anywhere}h2{font-size:1.15rem}h3{font-size:1rem;margin:20px 0 8px}
-header p{margin:6px 0 0}
+header p{margin:6px 0 0}#state{font-size:.75rem;opacity:.8}#state:empty{display:none}
 main{padding:16px}
 nav{display:flex;gap:6px;margin-bottom:12px}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -115,7 +128,7 @@ details{margin-top:20px}summary{cursor:pointer;font-weight:700;padding:8px 0}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>さわやかアオチンズ<wbr>スコアブック</h1><p id="rec"></p></div></header>
+<header><div class="wrap"><h1>さわやかアオチンズ<wbr>スコアブック</h1><p id="rec"></p><p id="state" role="status"></p></div></header>
 <main class="wrap">
 <nav id="nav"></nav>
 <nav id="subnav" aria-label="成績の種類" hidden></nav>
@@ -300,7 +313,7 @@ function teamCard(all){
  return '<section class="card">'+cardHead("チーム成績","試合")+'<table class="team"><thead><tr>'+["年","試合","勝ち","負け","引分","勝率","得点","失点"].map(function(h){return "<th>"+h+"</th>"}).join("")+"</tr></thead><tbody>"+
   // 通算と直近4年分を表示し、それより前は開閉する
  (teamAll?rows:rows.slice(0,5)).map(function(r){return "<tr>"+r.map(function(c){return "<td>"+c+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table>"+
- (rows.length>5?'<button class="more" data-teamall="1" aria-expanded="'+teamAll+'">'+(teamAll?"閉じる ▲":rows[5][0]+"年以前を表示 ▼")+"</button>":"")+"</section>"}
+ (rows.length>5?'<button class="more" data-teamall="1" aria-expanded="'+teamAll+'">'+(teamAll?"閉じる ▲":rows[5][0]+"年以前を表示 ▼")+"</button>":"")+'<p class="note since">通算は、試合の記録がある'+Object.keys(ys).sort()[0]+'年以降の集計です。</p></section>'}
 // 順位: 同じ値は同じ順位。回数の項目は0を載せない
 function ranking(title,rows,value,text,asc){
  var list=rows.map(function(p){return {name:p.name,x:value(p)}}).filter(function(p){return p.x!==null&&p.x!==undefined}).sort(function(a,b){return asc?a.x-b.x:b.x-a.x});
@@ -328,7 +341,6 @@ function leaderCard(){
   ["打者","投手"].map(function(s){return '<button data-side="'+s+'" aria-pressed="'+(s===side)+'">'+s+"</button>"}).join("")+"</div>"+body_+"</div></section>"}
 // チーム紹介。文章やリンクを変えるときはここを直す
 var INTRO='<section class="card intro">'+
- '<p class="league">清瀬市軟式野球連盟リーグ（2026年は不参加）</p>'+
  '<p>さわやかアオチンズは清瀬市を中心に東京西部から埼玉近辺で土日祝に楽しくテキトウに、ときに熱く活動しています。</p>'+
  '<p>練習試合のお誘いなどは大歓迎ですので、ぜひお誘いのメッセージを送ってください。</p>'+
  '<p>また、万年人手不足に悩む我がチームでは新人選手・マネージャーを募集しております。下記連絡先までよろしくお願いします！！</p>'+
@@ -473,15 +485,28 @@ view.addEventListener("click",function(e){
 view.addEventListener("input",function(e){if(e.target.id!=="opp")return;opp=e.target.value;var rows=gameRows();sortRows(rows);view.querySelector("tbody").innerHTML=body(rows);document.getElementById("count").textContent=record(found())});
 view.addEventListener("change",function(e){if(e.target.id==="type"){type=e.target.value;draw()}else if(e.target.id==="q"){onlyQ=e.target.checked;draw()}else if(e.target.id==="syear"){syear=e.target.value;draw()}else if(e.target.id==="tyear"){tyear=e.target.value;draw()}else if(e.target.id==="tname"){tname=e.target.value;draw()}else if(e.target.id==="period"){period=e.target.value;draw()}});
 var API="https://script.google.com/macros/s/AKfycbzyOTOo_VTsdkcCxmEaf50LT583hW_9ld5F_N6Hi60m9sBc8y_aaqsRCubo2VXsd3h4/exec?api=1";
-function onData(d){
- games=d.games;members=d.members;titles=d.titles;past=d.past;numbers=d.numbers;period=years()[0]||"通算";
+function onData(d,keep){
+ games=d.games;members=d.members;titles=d.titles;past=d.past;numbers=d.numbers;
+ if(!keep)period=years()[0]||"通算";
  var all=games.concat(past.games),first=all.map(function(g){return g.id.slice(0,4)}).sort()[0];
  document.getElementById("rec").textContent=all.length?first+"年以降 "+record(all):"";
  draw()}
 function onFail(e){view.textContent="読み込めませんでした。時間をおいて再読み込みしてください。（"+e.message+"）"}
-// Apps Script上ではそのまま、GitHub Pagesではログイン情報を送らずに取得する
+// Apps Script上ではそのまま読み込む。
+// GitHub Pagesでは、前回のデータを先に表示してから、ログイン情報を送らずに最新を取得する
+var CACHE="aochins-data";
+function cached(){try{return localStorage.getItem(CACHE)}catch(e){return null}}
+function save(text){try{localStorage.setItem(CACHE,text)}catch(e){}}
+function load(){
+ var old=cached(),shownOld=false,state=document.getElementById("state");
+ if(old){try{onData(JSON.parse(old));shownOld=true;state.textContent="最新のデータを確認しています…"}catch(e){}}
+ fetch(API,{credentials:"omit"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(text){
+  var d=JSON.parse(text);
+  if(!shownOld||text!==old){onData(d,shownOld);save(text)}
+  state.textContent=""
+ }).catch(function(e){if(shownOld)state.textContent="最新のデータを取得できないため、前回の内容を表示しています。";else onFail(e)})}
 if(window.google&&google.script)google.script.run.withSuccessHandler(onData).withFailureHandler(onFail).getData();
-else fetch(API,{credentials:"omit"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(onData).catch(onFail);
+else load();
 </script>
 </body>
 </html>

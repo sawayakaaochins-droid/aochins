@@ -135,7 +135,7 @@ details{margin-top:20px}summary{cursor:pointer;font-weight:700;padding:8px 0}
 <div id="view"><p>読み込み中です…</p></div>
 </main>
 <script>
-var opp="",type="",titles=[],tview="年度別",tyear="",tname="",members=[],games=[],past={bat:[],pit:[],games:[]},numbers={},period="",tab="トップ",side="打者",lyear="",key=null,dir=-1,onlyQ=false,open=null,player=null,syear="",spray="all";
+var opp="",type="",titles=[],tview="年度別",tyear="",tname="",members=[],games=[],past={bat:[],pit:[],games:[]},numbers={},period="",tab="トップ",side="打者",lyear="",key=null,dir=-1,onlyQ=true,onlyQP=true,open=null,player=null,syear="",spray="all";
 var view=document.getElementById("view"),nav=document.getElementById("nav"),subnav=document.getElementById("subnav");
 function esc(v){return String(v).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function sum(a){return a.reduce(function(x,y){return x+(Number(y)||0)},0)}
@@ -182,6 +182,8 @@ function v(x,asc){return x===null||x===undefined?[asc?1e9:-1,"-"]:x}
 function fx(x,text,asc){return x===null?[asc?1e9:-1,"-"]:[x,text]}
 function known(){for(var i=0;i<arguments.length;i++)if(arguments[i]===null||arguments[i]===undefined)return false;return true}
 function qualify(rows){return period==="通算"?100:Math.max.apply(null,[0].concat(rows.map(function(p){return p.g||0})))}
+// 規定投球回: 通算は100回、年度は試合数と同じ回数(アウト数で返す)
+function qualifyOuts(){return period==="通算"?300:Math.max.apply(null,[shown().length].concat(batting().map(function(p){return p.g||0})))*3}
 function batting(){
  return totals("bat",BF,gameBat).map(function(p){
   var avg=p.ab?p.h/p.ab:null;
@@ -194,7 +196,7 @@ function num(no){return [no===""?999:+no,esc(no||"-")]}
 function pitching(){
  return totals("pit",PF,gamePit).map(function(p){
   var ra=known(p.r)&&p.outs?p.r*21/p.outs:null,pct=known(p.w,p.l)&&p.w+p.l?p.w/(p.w+p.l):null;
-  return {cells:[name(p),num(numbers[p.name]||""),fx(ra,ra===null?"":ra.toFixed(2),1),v(p.g),v(p.w),v(p.l),v(p.sp),p.outs===null?[-1,"-"]:[p.outs,ip(p.outs)],v(p.r,1),v(p.h,1),v(p.walks,1),v(p.k),fx(pct,pct===null?"":rate(pct))]}})}
+  return {outs:p.outs,g:p.g,cells:[name(p),num(numbers[p.name]||""),fx(ra,ra===null?"":ra.toFixed(2),1),v(p.g),v(p.w),v(p.l),v(p.sp),p.outs===null?[-1,"-"]:[p.outs,ip(p.outs)],v(p.r,1),v(p.h,1),v(p.walks,1),v(p.k),fx(pct,pct===null?"":rate(pct))]}})}
 var COLS={打撃:["選手","背番号","打率","安打","本塁打","打点","出塁率","長打率","OPS","二塁打","三塁打","得点","盗塁","四死球","三振","試合","打席","打数","失策"],
  投手:["選手","背番号","失点率","登板","勝","敗","S","投球回","失点","被安打","四死球","奪三振","勝率"],
  試合:["日付","相手","勝敗","得点","失点","区分","大会名"]};
@@ -229,12 +231,13 @@ function body(rows){return rows.map(function(r){return "<tr"+(r.id?' class="go" 
 function list(){
  var rows,need=0;
  if(tab==="打撃"){var all=batting();need=qualify(all);rows=all.filter(function(p){return !onlyQ||p.pa>=need})}
- else if(tab==="投手")rows=pitching();
+ else if(tab==="投手"){var pit=pitching();need=qualifyOuts();rows=pit.filter(function(p){return !onlyQP||p.outs>=need})}
  else rows=gameRows();
  if(key===null){key=tab==="試合"?0:2;dir=tab==="投手"?1:-1}
  sortRows(rows);
  view.innerHTML=('<label class="period">期間 <select id="period">'+["通算"].concat(years()).map(function(y){return "<option value=\""+y+"\""+(y===period?" selected":"")+">"+(y==="通算"?(tab==="試合"?"通算":"通算（1995年〜）"):y+"年")+"</option>"}).join("")+"</select></label>"+(tab==="試合"?filters():""))+
   (tab==="打撃"?'<label class="note"><input type="checkbox" id="q"'+(onlyQ?" checked":"")+"> 規定打席（"+need+"打席）以上のみ</label>":"")+
+  (tab==="投手"?'<label class="note"><input type="checkbox" id="qp"'+(onlyQP?" checked":"")+"> 規定投球回（"+ip(need)+"回）以上のみ</label>":"")+
   '<div class="scroll"><table><thead><tr>'+COLS[tab].map(function(h,i){return "<th"+(i===key?' aria-sort="'+(dir>0?"ascending":"descending")+'"':"")+'><button data-sort="'+i+'">'+h+(i===key?(dir>0?" ▲":" ▼"):"")+"</button></th>"}).join("")+"</tr></thead><tbody>"+
   body(rows)+
   '</tbody></table></div><p class="note">見出しを押すと並べ替わります。'+(tab==="試合"?"試合を押すと詳細を表示します。▶は動画がある試合です。":tab==="投手"?"失点率は7回制です。Sは2025年までがセーブ、スコアから入力した試合はセーブポイントです。「-」は記録がない項目です。":"「-」は記録がない項目です。")+"</p>"}
@@ -459,7 +462,36 @@ function draw(){
  if(isSub(tab))lastSub=tab;
  subnav.hidden=!isSub(tab);
  Array.prototype.forEach.call(nav.children,function(b){b.setAttribute("aria-pressed",b.value===(isSub(tab)?"成績":tab))});
- Array.prototype.forEach.call(subnav.children,function(b){b.setAttribute("aria-pressed",b.value===tab)})}
+ Array.prototype.forEach.call(subnav.children,function(b){b.setAttribute("aria-pressed",b.value===tab)});
+ sync()}
+// ---- 画面ごとのURL(試合・選手を人に送れて、「戻る」で前の画面に戻る) ----
+var page="";
+function pageKey(){return open?"game:"+open:player?"player:"+player:tab}
+function route(){
+ var e=encodeURIComponent;
+ if(open)return "game="+e(open);
+ if(player)return "player="+e(player);
+ if(tab==="トップ")return "";
+ return "tab="+e(tab)+(["試合","打撃","投手"].indexOf(tab)>=0&&period?"&year="+e(period):"")}
+// 画面が変わったら履歴を1つ積む。年度の切り替えは今の履歴を書き換える
+function sync(){
+ var h=route(),url=h?"#"+h:location.pathname+location.search,now=pageKey();
+ try{
+  var depth=history.state&&history.state.d||0;
+  if(location.hash.slice(1)!==h){
+   if(page&&page!==now)history.pushState({d:depth+1},"",url);else history.replaceState({d:depth},"",url)}
+ }catch(err){}
+ page=now}
+function fromUrl(){
+ var q={};
+ location.hash.slice(1).split("&").forEach(function(x){var a=x.split("=");try{if(a[1])q[a[0]]=decodeURIComponent(a[1])}catch(err){}});
+ var before=tab;
+ open=q.game||null;player=q.player||null;
+ if(player)tab="選手名鑑";else if(!open)tab=["試合","打撃","投手","タイトル","選手名鑑"].indexOf(q.tab)>=0?q.tab:"トップ";
+ if(q.year&&(q.year==="通算"||years().indexOf(q.year)>=0))period=q.year;
+ if(tab!==before)key=null;
+ page=pageKey()}
+window.addEventListener("popstate",function(){if(!games.length&&!past.games.length)return;fromUrl();draw()});
 // 上の段は3つ。「成績」を選ぶと下の段に4つ出る
 var SUBS=[["試合","試合"],["打撃","打撃成績"],["投手","投手成績"],["タイトル","タイトル"]],lastSub="試合";
 function isSub(t){return SUBS.some(function(s){return s[0]===t})}
@@ -481,13 +513,13 @@ view.addEventListener("click",function(e){
  else if(sd){side=sd.dataset.side;draw()}
  else if(s){var i=+s.dataset.sort;if(i===key)dir=-dir;else{key=i;dir=(["選手","背番号","相手","失点率","失点","失策","区分","大会名"].indexOf(COLS[tab][i])>=0||(tab==="打撃"&&COLS[tab][i]==="三振")||(tab==="投手"&&(COLS[tab][i]==="四死球"||COLS[tab][i]==="被安打")))?1:-1}draw()}
  else if(g){open=g.dataset.game;draw();scrollTo(0,0)}
- else if(e.target.closest("[data-back]")){open=null;player=null;draw()}});
+ else if(e.target.closest("[data-back]")){if(history.state&&history.state.d)history.back();else{open=null;player=null;draw()}}});
 view.addEventListener("input",function(e){if(e.target.id!=="opp")return;opp=e.target.value;var rows=gameRows();sortRows(rows);view.querySelector("tbody").innerHTML=body(rows);document.getElementById("count").textContent=record(found())});
-view.addEventListener("change",function(e){if(e.target.id==="type"){type=e.target.value;draw()}else if(e.target.id==="q"){onlyQ=e.target.checked;draw()}else if(e.target.id==="syear"){syear=e.target.value;draw()}else if(e.target.id==="tyear"){tyear=e.target.value;draw()}else if(e.target.id==="tname"){tname=e.target.value;draw()}else if(e.target.id==="period"){period=e.target.value;draw()}});
+view.addEventListener("change",function(e){if(e.target.id==="type"){type=e.target.value;draw()}else if(e.target.id==="q"){onlyQ=e.target.checked;draw()}else if(e.target.id==="qp"){onlyQP=e.target.checked;draw()}else if(e.target.id==="syear"){syear=e.target.value;draw()}else if(e.target.id==="tyear"){tyear=e.target.value;draw()}else if(e.target.id==="tname"){tname=e.target.value;draw()}else if(e.target.id==="period"){period=e.target.value;draw()}});
 var API="https://script.google.com/macros/s/AKfycbzyOTOo_VTsdkcCxmEaf50LT583hW_9ld5F_N6Hi60m9sBc8y_aaqsRCubo2VXsd3h4/exec?api=1";
 function onData(d,keep){
  games=d.games;members=d.members;titles=d.titles;past=d.past;numbers=d.numbers;
- if(!keep)period=years()[0]||"通算";
+ if(!keep){period=years()[0]||"通算";fromUrl()}
  var all=games.concat(past.games),first=all.map(function(g){return g.id.slice(0,4)}).sort()[0];
  document.getElementById("rec").textContent=all.length?first+"年以降 "+record(all):"";
  draw()}

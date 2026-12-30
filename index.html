@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>さわやかアオチンズスコアブック</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6f9;--panel:#fff;--ink:#14263d;--sub:#56687f;--line:#d6dfe9;--board:#10365c;--mark:#ffd447;--hi:#e8f1fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+header{background:var(--board);color:#fff;padding:20px 16px;border-bottom:5px solid var(--mark)}
+.wrap{max-width:860px;margin:auto}
+h1{margin:0;font-size:1.45rem;word-break:keep-all;overflow-wrap:anywhere}h2{font-size:1.15rem}h3{font-size:1rem;margin:20px 0 8px}
+header p{margin:6px 0 0}
+main{padding:16px}
+nav{display:flex;gap:6px;margin-bottom:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+nav button{flex:1;padding:10px 2px;font-size:.9rem;white-space:nowrap;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+nav button[aria-pressed=true]{background:var(--board);color:#fff;font-weight:700}
+button:focus-visible{outline:3px solid var(--mark)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{position:sticky;left:0;text-align:left;background:var(--panel)}
+th button,.link{background:none;border:0;padding:0;font-weight:700}
+.link{text-decoration:underline}
+tr.go{cursor:pointer}
+td.on,th[aria-sort]{background:var(--hi)}
+th[aria-sort]:first-child{background:var(--hi)}
+.period{display:block;margin-bottom:8px;font-weight:700}.period select{font:inherit;padding:6px 10px;margin-left:6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.star{font-size:1.25rem;font-weight:700;line-height:1}.star.s0{color:#c8102e}.star.s1{color:var(--sub)}.star.s2{color:var(--ink)}
+@media (prefers-color-scheme:dark){.star.s0{color:#ff6b7d}}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-weight:700}.filters input,.filters select{font:inherit;font-weight:400;padding:6px 10px;margin-left:6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.videos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.videos a{flex:1;min-width:9em;text-align:center;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700}
+.mv{color:#c8102e;font-size:.75rem}
+.note{color:var(--sub);font-size:.85rem;line-height:1.7}
+.board{background:var(--board);color:#fff;border-radius:10px;padding:14px 12px;margin:8px 0 4px}
+.board .when{margin:0;font-size:.85rem;opacity:.85}
+.final{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:8px 0 12px;text-align:center}
+.final b{font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums}
+.final span{font-size:.8rem;overflow-wrap:anywhere}
+.badge{display:inline-block;background:var(--mark);color:#14263d;border-radius:99px;padding:1px 12px;font-weight:700;margin-left:8px}
+.board table{table-layout:fixed;white-space:normal}
+.board th,.board td{position:static;background:none;text-align:center;padding:5px 0;border-color:#ffffff33;font-size:.85rem}
+.board th:first-child,.board td:first-child{width:34%;text-align:left;background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board td.run{color:var(--mark);font-weight:700}
+.player{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.who{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.who b{font-size:1.02rem}.who small{color:var(--sub)}
+.sumline{margin:2px 0 8px;font-size:.9rem;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.chips li{border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-size:.9rem;color:var(--sub)}
+.chips li.hit,.key i.hit{background:#1c5fa8;border-color:#1c5fa8;color:#fff;font-weight:700}
+.chips li.on1,.key i.on1{border:2px solid #2e8b57;color:var(--ink)}
+.chips em{font-style:normal;font-size:.75rem;margin-left:5px;background:var(--mark);color:#14263d;border-radius:4px;padding:0 4px;font-weight:700}
+.chips .home{margin-left:4px;font-size:.7rem}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--sub);margin:0 0 8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-1px;margin-right:4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 0;text-align:center}
+.stats dt{font-size:.75rem;color:var(--sub)}.stats dd{margin:0;font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums}
+details{margin-top:20px}summary{cursor:pointer;font-weight:700;padding:8px 0}
+.back{display:inline-block;padding:8px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.box{margin:0;border-collapse:separate;border-spacing:0}.box th,.box td{padding:8px 7px;font-size:.85rem;text-align:center;border-right:1px solid var(--line)}
+.box th{background:var(--hi)}
+.box th:first-child,.box td:first-child{text-align:left;z-index:1;box-shadow:2px 0 0 var(--line)}
+.box th:first-child{background:var(--hi)}
+.box td:first-child small{color:var(--sub);display:inline-block;min-width:2.2em}
+.box .res{min-width:4.6em}
+.box .res span{display:block;padding:1px 0}
+.box .hit{color:#c8102e;font-weight:700}
+.box .walk{color:#1c5fa8}
+.box .rbi{font-weight:800}
+.box tfoot td{font-weight:700;border-bottom:0}
+@media (prefers-color-scheme:dark){.box .hit{color:#ff6b7d}.box .walk{color:#7db8f5}}
+.intro{padding:14px;line-height:1.8}.intro p{margin:0 0 8px}.intro a{color:inherit}
+.intro .league{font-size:.85rem;color:var(--sub)}.intro .catch{margin:8px 0 0;font-weight:700;text-align:center}
+.intro .videos a{min-width:8em}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.card h2{margin:0;background:var(--board);color:#fff;font-size:1rem}
+.card h2 button{display:flex;justify-content:space-between;width:100%;padding:12px 14px;background:none;border:0;color:#fff;font-weight:700}
+.recent{list-style:none;margin:0;padding:0}.recent li+li{border-top:1px solid var(--line)}
+.recent button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 14px;background:none;border:0;text-align:left}
+.recent .d{display:block;font-size:.85rem;color:var(--sub)}.recent .sc{text-align:center;font-weight:700;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:block;min-width:5.5em;border-radius:4px;color:#fff;font-size:.75rem;padding:2px 6px}.tag.s0{background:#b30000}.tag.s1{background:#5b6675}.tag.s2{background:#0a58a8}
+.team th,.team td{padding:10px 3px;font-size:.82rem;text-align:center}.team th:first-child,.team td:first-child{padding-left:10px;font-weight:700}
+.lead{padding:10px 14px}.lead .period{font-size:.9rem}
+.more{display:block;width:100%;padding:11px;background:none;border:0;color:inherit;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}.seg{display:flex;gap:6px}.seg button{flex:1;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.seg button[aria-pressed=true]{background:var(--board);color:#fff;font-weight:700}
+.rank{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}.rank h3{margin:0 0 4px;font-size:.85rem;color:var(--sub)}
+.rank ol{list-style:none;margin:0;padding:0}.rank li{display:flex;gap:8px;align-items:center;padding:3px 0}
+.rank li i{font-style:normal;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:700;background:var(--hi)}
+.rank li.r1 i{background:var(--mark);color:#14263d}.rank li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.rank p{margin:0;font-size:.9rem;color:var(--sub)}
+.roster th,.roster td,.roster th:first-child,.roster td:first-child{text-align:center;padding:12px 6px}.roster th:last-child,.roster td:last-child{text-align:left}.roster td:first-child{font-weight:700;font-size:1.1rem}
+#subnav{margin:-4px 0 12px;gap:0;border-bottom:2px solid var(--board)}#subnav[hidden]{display:none}
+#subnav button{border:0;background:none;border-radius:6px 6px 0 0;color:var(--sub);padding:9px 2px}
+#subnav button[aria-pressed=true]{background:var(--board);color:#fff}
+.seg{margin-bottom:10px}
+.awards th,.awards td,.awards th:first-child,.awards td:first-child{text-align:left;white-space:normal;vertical-align:top;font-size:.9rem}.awards td:first-child{width:42%;font-weight:700}
+.awards td span{display:block}.awards small{color:var(--sub);margin-left:8px;white-space:nowrap}
+.pname{margin:4px 0;font-size:1.6rem;font-weight:700}
+.board .when{min-height:1.2em}
+.won{margin-top:8px}.awards.won td:first-child{width:6em}
+.gd .chips{margin-bottom:4px}
+.spraycard{padding:10px}.field{display:block;width:100%;max-width:420px;margin:auto}
+.stats.five{grid-template-columns:repeat(5,1fr);margin-bottom:12px}.stats.five dd{font-size:1.05rem}
+.bars{list-style:none;margin:0;padding:0}.bars li{display:grid;grid-template-columns:7.5em 1fr 2.2em 3em;gap:8px;align-items:center;padding:3px 0;font-size:.85rem}
+.bars i{display:block;height:10px;background:var(--hi);border-radius:5px;overflow:hidden}.bars b{display:block;height:100%}
+.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;justify-content:center;gap:14px;margin:4px 0 10px;font-size:.85rem;font-weight:700}
+.bars li{grid-template-columns:8.5em 1fr 2.2em 3em}
+.legend span{display:inline-flex;align-items:center;gap:5px;color:#44546a}
+.legend i{width:10px;height:10px;border-radius:50%}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>さわやかアオチンズ<wbr>スコアブック</h1><p id="rec"></p></div></header>
+<main class="wrap">
+<nav id="nav"></nav>
+<nav id="subnav" aria-label="成績の種類" hidden></nav>
+<div id="view"><p>読み込み中です…</p></div>
+</main>
+<script>
+var opp="",type="",titles=[],tview="年度別",tyear="",tname="",members=[],games=[],past={bat:[],pit:[],games:[]},numbers={},period="",tab="トップ",side="打者",lyear="",key=null,dir=-1,onlyQ=false,open=null,player=null,syear="",spray="all";
+var view=document.getElementById("view"),nav=document.getElementById("nav"),subnav=document.getElementById("subnav");
+function esc(v){return String(v).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sum(a){return a.reduce(function(x,y){return x+(Number(y)||0)},0)}
+function res(s){return s[0]>s[1]?"勝":s[0]<s[1]?"敗":"分"}
+function ip(o){return Math.floor(o/3)+(o%3?" "+o%3+"/3":"")}
+function rate(v){return v.toFixed(3).replace(/^0/,"")}
+function parse(code){
+ var m=code.match(/^([1-9]?)(?:([∧^VvＶ>＞])(?=H))?(HR|H[123]?|KE|KM|K|FC|V[23]|[∧^VvＶ>GSEBFD])(?:-(\d?))?([Rr]?)$/);
+ if(!m)return {dir:"",k:"?",rbi:0,run:/R$/i.test(code),raw:code};
+ var k=m[3].toUpperCase(),t=m[2]||"";t=t==="^"?"∧":/^[vＶ]$/.test(t)?"V":t==="＞"?">":t;
+ return {dir:m[1],k:k==="H"?"H1":k==="^"?"∧":k,type:t,rbi:+(m[4]||0),run:!!m[5],raw:code}}
+function label(code){
+ if(!code)return "";
+ var p=parse(code);if(p.k==="?")return esc(code);
+ var d=["","投","捕","一","二","三","遊","左","中","右"][p.dir||0];
+ var n={H1:"安",H2:"二",H3:"三",HR:"本","∧":"飛",V:"ゴロ",V2:"併殺",V3:"三重殺",">":"直",G:"犠打",S:"犠飛",E:"失",FC:"野選",B:"打撃妨害",F:"四球",D:"死球",K:"三振",KM:"見逃し三振",KE:"振り逃げ"}[p.k];
+ return d+n+(p.rbi?" 打点"+p.rbi:"")+(p.run?" 得点":"")}
+function line(codes){
+ var c=codes.filter(String).map(parse),n=function(re){return c.filter(function(x){return re.test(x.k)}).length};
+ var s={pa:c.length,h:n(/^H/),d:n(/^H2$/),t:n(/^H3$/),hr:n(/^HR$/),bb:n(/^F$/),hbp:n(/^D$/),k:n(/^K/),sf:n(/^S$/),bi:n(/^B$/),
+  rbi:sum(c.map(function(x){return x.rbi})),run:c.filter(function(x){return x.run}).length};
+ s.ab=s.pa-n(/^(F|D|G|S|B)$/);return s}
+// 記録がない項目(null)が混ざる合計は「不明」にする
+function add(p,o,fields){fields.forEach(function(f){if(f==="bi"&&o.bi===undefined)o={...o,bi:0};p[f]=p[f]===undefined?o[f]:p[f]===null||o[f]===null?null:p[f]+o[f]})}
+var BF=["g","pa","ab","h","d","t","hr","rbi","sb","run","walks","k","err","sf","bi"],PF=["g","w","l","sp","outs","r","h","walks","k"];
+function years(){
+ var m={};past.bat.concat(past.pit).forEach(function(r){if(r.year!=="通算")m[r.year]=1});
+ games.concat(past.games).forEach(function(g){m[g.id.slice(0,4)]=1});
+ return Object.keys(m).sort().reverse()}
+function gameBat(g,b){var s=line(b.codes);return{name:b.name,g:1,pa:s.pa,ab:s.ab,h:s.h,d:s.d,t:s.t,hr:s.hr,rbi:s.rbi,sb:b.sb,run:s.run,walks:s.bb+s.hbp,k:s.k,err:b.err,sf:s.sf,bi:s.bi}}
+function gamePit(g,x){return{name:x.name,g:1,w:x.w,l:x.l,sp:x.sp,outs:x.outs,r:x.r,h:x.h,walks:x.bb+x.hbp,k:x.k}}
+// 通算 = 通算表(1995〜2025年。載っていない人は年度別の合計) + 2026年以降
+function totals(kind,fields,fromGame){
+ var m={},career={};
+ var put=function(o){add(m[o.name]||(m[o.name]={name:o.name}),o,fields)};
+ past[kind].forEach(function(r){if(r.year==="通算")career[r.name]=1});
+ past[kind].forEach(function(r){
+  if(period==="通算"){if(r.year==="通算"||(r.year!=="通算"&&(+r.year>2025||!career[r.name])))put(r)}
+  else if(r.year===period)put(r)});
+ games.forEach(function(g){
+  if(period==="通算"||g.id.slice(0,4)===period)g[kind].forEach(function(x){if(x.name!=="助っ人")put(fromGame(g,x))})});
+ return Object.keys(m).map(function(k){return m[k]})}
+function v(x,asc){return x===null||x===undefined?[asc?1e9:-1,"-"]:x}
+function fx(x,text,asc){return x===null?[asc?1e9:-1,"-"]:[x,text]}
+function known(){for(var i=0;i<arguments.length;i++)if(arguments[i]===null||arguments[i]===undefined)return false;return true}
+function qualify(rows){return period==="通算"?100:Math.max.apply(null,[0].concat(rows.map(function(p){return p.g||0})))}
+function batting(){
+ return totals("bat",BF,gameBat).map(function(p){
+  var avg=p.ab?p.h/p.ab:null;
+  var ob=known(p.ab,p.h,p.walks)?p.ab+p.walks+(p.sf||0)+(p.bi||0):0,obp=ob?(p.h+p.walks+(p.bi||0))/ob:null;
+  var slg=known(p.ab,p.h,p.d,p.t,p.hr)&&p.ab?(p.h+p.d+2*p.t+3*p.hr)/p.ab:null,ops=known(obp,slg)?obp+slg:null;
+  var r=function(x){return fx(x,x===null?"":rate(x))};
+  return {pa:p.pa,g:p.g,cells:[name(p),num(numbers[p.name]||""),r(avg),v(p.h),v(p.hr),v(p.rbi),r(obp),r(slg),r(ops),v(p.d),v(p.t),v(p.run),v(p.sb),v(p.walks),v(p.k,1),v(p.g),v(p.pa),v(p.ab),v(p.err,1)]}})}
+function name(p){return [p.name,esc(p.name)]}
+function num(no){return [no===""?999:+no,esc(no||"-")]}
+function pitching(){
+ return totals("pit",PF,gamePit).map(function(p){
+  var ra=known(p.r)&&p.outs?p.r*21/p.outs:null,pct=known(p.w,p.l)&&p.w+p.l?p.w/(p.w+p.l):null;
+  return {cells:[name(p),num(numbers[p.name]||""),fx(ra,ra===null?"":ra.toFixed(2),1),v(p.g),v(p.w),v(p.l),v(p.sp),p.outs===null?[-1,"-"]:[p.outs,ip(p.outs)],v(p.r,1),v(p.h,1),v(p.walks,1),v(p.k),fx(pct,pct===null?"":rate(pct))]}})}
+var COLS={打撃:["選手","背番号","打率","安打","本塁打","打点","出塁率","長打率","OPS","二塁打","三塁打","得点","盗塁","四死球","三振","試合","打席","打数","失策"],
+ 投手:["選手","背番号","失点率","登板","勝","敗","S","投球回","失点","被安打","四死球","奪三振","勝率"],
+ 試合:["日付","相手","勝敗","得点","失点","区分","大会名"]};
+// 選んだ期間の試合(入力した試合 + ブログから取り込んだ結果)
+function shown(){return games.concat(past.games).filter(function(g){return period==="通算"||g.id.slice(0,4)===period})}
+// 大会名だけ入っていれば公式戦とみなす
+function kind(g){return g.type||(g.cup?"公式戦":"")}
+function mark(g){return g.res?({"○":"勝","●":"敗","△":"分"}[g.res]||g.res):res(g.score)}
+// 一覧では星取表の記号で表す
+function star(g){var r=mark(g),i=["勝","分","敗"].indexOf(r);
+ return i<0?r:[i,'<span class="star s'+i+'" role="img" aria-label="'+r+'">'+"○△●"[i]+"</span>"]}
+function record(list){
+ var c=function(r){return list.filter(function(g){return mark(g)===r}).length},w=c("勝"),l=c("敗");
+ return list.length+"試合 "+w+"勝"+l+"敗"+c("分")+"分"+(w+l?"（勝率"+rate(w/(w+l))+"）":"")}
+function cell(c){return Array.isArray(c)?c[1]:esc(c)}
+function val(c){return Array.isArray(c)?c[0]:c}
+function table(head,rows){
+ return '<div class="scroll"><table><thead><tr>'+head.map(function(h){return "<th>"+esc(h)+"</th>"}).join("")+"</tr></thead><tbody>"+
+  rows.map(function(r){return "<tr>"+r.map(function(c){return "<td>"+c+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>"}
+// 全角半角・大文字小文字・ひらがなカタカナの違いを無視して部分一致で探す
+function norm(v){return String(v).normalize("NFKC").toLowerCase().replace(/\s/g,"").replace(/[ぁ-ゖ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+96)})}
+function found(){
+ var q=norm(opp);
+ return shown().filter(function(g){return norm(g.opp).indexOf(q)>=0&&(!type||(kind(g)||"なし")===type)})}
+function filters(){
+ var opts=[["","すべて"],["公式戦","公式戦"],["練習試合","練習試合"],["なし","区分の記録なし"]];
+ return '<div class="filters"><label>対戦相手 <input type="search" id="opp" placeholder="名前の一部でも可" value="'+esc(opp)+'"></label><label>区分 <select id="type">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===type?" selected":"")+">"+o[1]+"</option>"}).join("")+'</select></label></div><p class="sumline" id="count" aria-live="polite">'+record(found())+"</p>"}
+function hasVideo(g){return g.videos&&Object.keys(g.videos).length>0}
+function gameRows(){return found().map(function(g){return {id:g.key||g.id,cells:[[g.id,'<button class="link">'+esc(g.date)+"</button>"+(hasVideo(g)?' <span class="mv" title="動画あり">▶</span>':"")],g.opp,star(g),g.score[0],g.score[1],kind(g)||"-",g.cup||"-"]}})}
+function sortRows(rows){rows.sort(function(a,b){var x=val(a.cells[key]),y=val(b.cells[key]);return dir*(typeof x==="string"?x.localeCompare(y,"ja"):x-y)})}
+function body(rows){return rows.map(function(r){return "<tr"+(r.id?' class="go" data-game="'+esc(r.id)+'"':"")+">"+r.cells.map(function(c,i){return "<td"+(i===key&&i?' class="on"':"")+">"+cell(c)+"</td>"}).join("")+"</tr>"}).join("")}
+function list(){
+ var rows,need=0;
+ if(tab==="打撃"){var all=batting();need=qualify(all);rows=all.filter(function(p){return !onlyQ||p.pa>=need})}
+ else if(tab==="投手")rows=pitching();
+ else rows=gameRows();
+ if(key===null){key=tab==="試合"?0:2;dir=tab==="投手"?1:-1}
+ sortRows(rows);
+ view.innerHTML=('<label class="period">期間 <select id="period">'+["通算"].concat(years()).map(function(y){return "<option value=\""+y+"\""+(y===period?" selected":"")+">"+(y==="通算"?(tab==="試合"?"通算":"通算（1995年〜）"):y+"年")+"</option>"}).join("")+"</select></label>"+(tab==="試合"?filters():""))+
+  (tab==="打撃"?'<label class="note"><input type="checkbox" id="q"'+(onlyQ?" checked":"")+"> 規定打席（"+need+"打席）以上のみ</label>":"")+
+  '<div class="scroll"><table><thead><tr>'+COLS[tab].map(function(h,i){return "<th"+(i===key?' aria-sort="'+(dir>0?"ascending":"descending")+'"':"")+'><button data-sort="'+i+'">'+h+(i===key?(dir>0?" ▲":" ▼"):"")+"</button></th>"}).join("")+"</tr></thead><tbody>"+
+  body(rows)+
+  '</tbody></table></div><p class="note">見出しを押すと並べ替わります。'+(tab==="試合"?"試合を押すと詳細を表示します。▶は動画がある試合です。":tab==="投手"?"失点率は7回制です。Sは2025年までがセーブ、スコアから入力した試合はセーブポイントです。「-」は記録がない項目です。":"「-」は記録がない項目です。")+"</p>"}
+function result(code){
+ var p=parse(code),cls=(/^H/.test(p.k)?"hit":/^(F|D)$/.test(p.k)?"walk":"")+(p.rbi?" rbi":"");
+ var text=label(code).replace(/ 打点\d| 得点/g,"")+(p.rbi?"①②③④".charAt(p.rbi-1):"");
+ return '<span class="'+cls+'">'+text+"</span>"}
+// 打順どおりに、回ごとの打者数ぶんずつ打席を割り当てる。数が合わなければ null
+function byInning(g){
+ var lists=g.bat.map(function(b){return b.codes.filter(String)});
+ var total=sum(lists.map(function(l){return l.length}));
+ if(!g.turns||!g.turns.length||sum(g.turns)!==total)return null;
+ var used=lists.map(function(){return 0}),at=0;
+ var cells=lists.map(function(){return g.turns.map(function(){return []})});
+ g.turns.forEach(function(count,inn){
+  for(var j=0;j<count;j++){
+   while(used[at%lists.length]>=lists[at%lists.length].length)at++;
+   var i=at%lists.length;cells[i][inn].push(lists[i][used[i]++]);at++}});
+ return cells}
+// その試合時点の、その年の打率
+function avgUpTo(b,g){
+ if(b.name==="助っ人")return "-";
+ var year=g.id.slice(0,4),ab=0,hit=0;
+ games.forEach(function(x){if(x.id.slice(0,4)===year&&x.id<=g.id)x.bat.forEach(function(y){if(y.name===b.name){var s=line(y.codes);ab+=s.ab;hit+=s.h}})});
+ return ab?rate(hit/ab):"-"}
+function boxTable(head,rows,foot){
+ var tr=function(r){return "<tr>"+r.join("")+"</tr>"};
+ return '<div class="scroll"><table class="box"><thead>'+tr(head.map(function(h){return "<th>"+h+"</th>"}))+"</thead><tbody>"+rows.map(tr).join("")+"</tbody>"+(foot?"<tfoot>"+tr(foot)+"</tfoot>":"")+"</table></div>"}
+function td(v){return "<td>"+v+"</td>"}
+function board(g){
+ var n=0;for(var i=0;i<9;i++)if(g.us[i]||g.them[i])n=i+1;
+ var idx=[];for(i=0;i<n;i++)idx.push(i);
+ var row=function(t,a,total){return "<tr><td>"+esc(t)+"</td>"+idx.map(function(i){return "<td"+(+a[i]?' class="run"':"")+">"+esc(a[i]||"-")+"</td>"}).join("")+"<td><strong>"+total+"</strong></td></tr>"};
+ var r=mark(g);
+ var type=[kind(g),g.cup].filter(String).join("　");
+ return '<div class="board"><p class="when">'+esc(g.date)+(type?"　"+esc(type):"")+'<span class="badge">'+(r==="勝"?"勝ち":r==="敗"?"負け":"引き分け")+"</span></p>"+
+  '<div class="final"><span>アオチンズ</span><b>'+g.score[0]+" - "+g.score[1]+"</b><span>"+esc(g.opp)+"</span></div>"+
+  "<table><thead><tr><th>回</th>"+idx.map(function(i){return "<th>"+(i+1)+"</th>"}).join("")+"<th>計</th></tr></thead><tbody>"+(g.home?[row(g.opp,g.them,g.score[1]),row("アオチンズ",g.us,g.score[0])]:[row("アオチンズ",g.us,g.score[0]),row(g.opp,g.them,g.score[1])]).join("")+"</tbody></table></div>"}
+function videos(g){
+ var names=["フルバージョン","Todaysヒット","ハイライト"].filter(function(n){return g.videos&&g.videos[n]});
+ if(!names.length)return "";
+ return '<p class="videos">'+names.map(function(n){return '<a href="'+esc(g.videos[n])+'" target="_blank" rel="noopener">▶ '+n+"</a>"}).join("")+"</p>"}
+function detail(g){
+ var inn=byInning(g),lines=g.bat.map(function(b){return line(b.codes)});
+ var cols=inn?g.turns.length:Math.max.apply(null,[1].concat(g.bat.map(function(b){return b.codes.filter(String).length})));
+ var heads=[];for(var i=1;i<=cols;i++)heads.push(i+(inn?"回":"打席"));
+ var rows=g.bat.map(function(b,n){
+  var s=lines[n],own=b.codes.filter(String);
+  var res_=heads.map(function(h,i){var list=inn?inn[n][i]:own[i]?[own[i]]:[];return '<td class="res">'+list.map(result).join("")+"</td>"});
+  return ["<td><small>"+esc(b.pos)+"</small>"+esc(b.name)+"</td>"].concat([avgUpTo(b,g),s.ab,s.h,s.rbi,s.k,s.bb,s.hbp,b.sb,b.err,s.hr].map(td),res_)});
+ var t=function(f){return sum(lines.map(function(s){return s[f]}))};
+ var foot=["<td>合計</td>"].concat(["",t("ab"),t("h"),t("rbi"),t("k"),t("bb"),t("hbp"),sum(g.bat.map(function(b){return b.sb})),sum(g.bat.map(function(b){return b.err})),t("hr")].map(td),heads.map(function(){return "<td></td>"}));
+ var pit=g.pit.map(function(p){
+  var er=0,outs=0;
+  games.forEach(function(x){if(x.id<=g.id)x.pit.forEach(function(y){if(y.name===p.name&&y.no===p.no){er+=y.er;outs+=y.outs}})});
+  return ["<td>"+esc(p.name)+"</td>"].concat([p.w?"勝":p.l?"敗":p.sp?"S":"",outs&&p.name!=="助っ人"?(er*21/outs).toFixed(2):"-",ip(p.outs),p.bf,p.h,p.k,p.bb,p.hbp,p.r,p.er].map(td))});
+ view.innerHTML='<div class="gd">'+backButton()+board(g)+videos(g)+
+  "<h3>打撃成績</h3>"+boxTable(["選手名","打率","打数","安打","打点","三振","四球","死球","盗塁","失策","本塁打"].concat(heads),rows,foot)+
+  '<p class="note"><span style="color:#c8102e">赤字</span>は安打、<span style="color:#1c5fa8">青字</span>は四死球、<strong>太字の①〜④</strong>は打点です。表は横にスクロールできます。</p>'+
+  "<h3>投手成績</h3>"+boxTable(["選手名","勝敗","防御率","投球回","打者","被安打","奪三振","四球","死球","失点","自責点"],pit)+"</div>"}
+// ---- トップ ----
+var RECENT=5,TOP=3,teamAll=false;
+function backButton(){return '<button class="link back" data-back="1">← '+(tab==="トップ"?"トップ":"試合一覧")+"に戻る</button>"}
+function cardHead(title,to){return '<h2><button data-go="'+to+'">'+title+"<span aria-hidden=\"true\">›</span></button></h2>"}
+function recentCard(all){
+ var list=all.slice().sort(function(a,b){return b.id.localeCompare(a.id)}).slice(0,RECENT);
+ return '<section class="card">'+cardHead("試合結果","試合")+'<ul class="recent">'+list.map(function(g){
+  var r=mark(g),i=["勝","分","敗"].indexOf(r),day="日月火水木金土".charAt(new Date(+g.id.slice(0,4),g.id.slice(4,6)-1,+g.id.slice(6,8)).getDay());
+  return '<li><button data-game="'+esc(g.key||g.id)+'"><span><span class="d">'+esc(g.date)+"（"+day+"）"+(hasVideo(g)?' <span class="mv">▶</span>':"")+"</span>"+esc(g.opp)+'</span><span class="sc">'+g.score[0]+"-"+g.score[1]+'<span class="tag s'+i+'">'+(r==="勝"?"勝ち":r==="敗"?"負け":r==="分"?"引き分け":esc(r))+"</span></span></button></li>"}).join("")+"</ul></section>"}
+function teamCard(all){
+ var row=function(label,list){
+  var c=function(r){return list.filter(function(g){return mark(g)===r}).length},w=c("勝"),l=c("敗");
+  return [label,list.length,w,l,c("分"),w+l?rate(w/(w+l)):"-",sum(list.map(function(g){return g.score[0]})),sum(list.map(function(g){return g.score[1]}))]};
+ var ys={};all.forEach(function(g){ys[g.id.slice(0,4)]=1});
+ var rows=[row("通算",all)].concat(Object.keys(ys).sort().reverse().map(function(y){return row(y,all.filter(function(g){return g.id.slice(0,4)===y}))}));
+ return '<section class="card">'+cardHead("チーム成績","試合")+'<table class="team"><thead><tr>'+["年","試合","勝ち","負け","引分","勝率","得点","失点"].map(function(h){return "<th>"+h+"</th>"}).join("")+"</tr></thead><tbody>"+
+  // 通算と直近4年分を表示し、それより前は開閉する
+ (teamAll?rows:rows.slice(0,5)).map(function(r){return "<tr>"+r.map(function(c){return "<td>"+c+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table>"+
+ (rows.length>5?'<button class="more" data-teamall="1" aria-expanded="'+teamAll+'">'+(teamAll?"閉じる ▲":rows[5][0]+"年以前を表示 ▼")+"</button>":"")+"</section>"}
+// 順位: 同じ値は同じ順位。回数の項目は0を載せない
+function ranking(title,rows,value,text,asc){
+ var list=rows.map(function(p){return {name:p.name,x:value(p)}}).filter(function(p){return p.x!==null&&p.x!==undefined}).sort(function(a,b){return asc?a.x-b.x:b.x-a.x});
+ var rank=0;list.forEach(function(p,i){if(!i||p.x!==list[i-1].x)rank=i+1;p.rank=rank});
+ var top=list.slice(0,TOP);
+ return '<div class="rank"><h3>'+title+"</h3>"+(top.length?"<ol>"+top.map(function(p){return '<li class="r'+p.rank+'"><i>'+p.rank+"</i>"+esc(p.name)+"<b>"+text(p.x)+"</b></li>"}).join("")+"</ol>":"<p>該当者なし</p>")+"</div>"}
+function statYears(){
+ var m={};past.bat.concat(past.pit).forEach(function(r){if(r.year!=="通算")m[r.year]=1});
+ games.forEach(function(g){m[g.id.slice(0,4)]=1});
+ return Object.keys(m).sort().reverse()}
+function leaderCard(){
+ lyear=statYears()[0]||"通算";
+ var keep=period;period=lyear;
+ var bat=totals("bat",BF,gameBat),pit=totals("pit",PF,gamePit),n=shown().length;
+ period=keep;
+ var games_=Math.max.apply(null,[n].concat(bat.map(function(p){return p.g||0})));
+ var needPa=games_,needOuts=games_*3;
+ var int_=function(x){return x},count=function(f){return function(p){return p[f]||null}};
+ var body_=side==="打者"
+  ?ranking("打率",bat,function(p){return p.ab&&p.pa>=needPa?p.h/p.ab:null},rate)+ranking("本塁打",bat,count("hr"),int_)+ranking("打点",bat,count("rbi"),int_)+ranking("盗塁",bat,count("sb"),int_)+
+   '<p class="note">打率は'+needPa+"打席以上が対象です。</p>"
+  :ranking("失点率（7回制）",pit,function(p){return known(p.r)&&p.outs&&p.outs>=needOuts?p.r*21/p.outs:null},function(x){return x.toFixed(2)},true)+ranking("勝利",pit,count("w"),int_)+ranking("奪三振",pit,count("k"),int_)+ranking("セーブ",pit,count("sp"),int_)+
+   '<p class="note">失点率は投球回'+ip(needOuts)+"回以上が対象です。</p>";
+ return '<section class="card">'+cardHead("個人成績（"+lyear+"年）",side==="打者"?"打撃":"投手")+'<div class="lead"><div class="seg">'+
+  ["打者","投手"].map(function(s){return '<button data-side="'+s+'" aria-pressed="'+(s===side)+'">'+s+"</button>"}).join("")+"</div>"+body_+"</div></section>"}
+// チーム紹介。文章やリンクを変えるときはここを直す
+var INTRO='<section class="card intro">'+
+ '<p class="league">清瀬市軟式野球連盟リーグ（2026年は不参加）</p>'+
+ '<p>さわやかアオチンズは清瀬市を中心に東京西部から埼玉近辺で土日祝に楽しくテキトウに、ときに熱く活動しています。</p>'+
+ '<p>練習試合のお誘いなどは大歓迎ですので、ぜひお誘いのメッセージを送ってください。</p>'+
+ '<p>また、万年人手不足に悩む我がチームでは新人選手・マネージャーを募集しております。下記連絡先までよろしくお願いします！！</p>'+
+ '<p><a href="mailto:sawayaka.aochins@gmail.com" target="_top">sawayaka.aochins@gmail.com</a></p>'+
+ '<p class="videos"><a href="https://www.facebook.com/sawayaka.aochins/" target="_blank" rel="noopener">Facebook</a><a href="https://www.youtube.com/@sawayaka-aochins" target="_blank" rel="noopener">YouTube</a></p>'+
+ '<p class="catch">It\'s so cool!!<br>We are AOCHINS!!!</p></section>';
+function home(){
+ var all=games.concat(past.games);
+ view.innerHTML=INTRO+'<div class="dash"><div>'+recentCard(all)+teamCard(all)+"</div><div>"+leaderCard()+"</div></div>"}
+// ---- 選手名鑑 ----
+function roster(){
+ view.innerHTML=members.length?'<div class="scroll"><table class="roster"><thead><tr>'+["背番号","ポジション","投打","名前"].map(function(h){return "<th>"+h+"</th>"}).join("")+"</tr></thead><tbody>"+
+  members.map(function(m){return '<tr class="go" data-player="'+esc(m.key)+'">'+[m.no,m.pos,m.hand].map(function(c){return "<td>"+esc(c||"-")+"</td>"}).join("")+'<td><button class="link">'+esc(m.name)+"</button></td></tr>"}).join("")+'</tbody></table></div><p class="note">選手を押すと、成績とタイトルを表示します。</p>'
+  :'<p class="note">選手が登録されていません。</p>'}
+// ---- タイトル ----
+function uniq(a){return a.filter(function(x,i){return a.indexOf(x)===i})}
+function options(list,now,suffix){return list.map(function(x){return '<option value="'+esc(x)+'"'+(x===now?" selected":"")+">"+esc(x)+suffix+"</option>"}).join("")}
+function awardRows(head,keys,list,label){
+ return '<div class="scroll"><table class="awards"><thead><tr><th>'+head+"</th><th>受賞者</th></tr></thead><tbody>"+keys.map(function(k){
+  return "<tr><td>"+esc(k)+"</td><td>"+list.filter(function(t){return label(t)===k}).map(function(t){return "<span>"+esc(t.name)+(t.rec?"<small>"+esc(t.rec)+"</small>":"")+"</span>"}).join("")+"</td></tr>"}).join("")+"</tbody></table></div>"}
+function awards(){
+ var prizes=titles.filter(function(t){return t.title!=="チーム成績"});
+ if(!prizes.length){view.innerHTML='<p class="note">タイトルが登録されていません。</p>';return}
+ var ys=uniq(titles.map(function(t){return t.year})).sort().reverse(),names=uniq(prizes.map(function(t){return t.title}));
+ if(ys.indexOf(tyear)<0)tyear=ys[0];if(names.indexOf(tname)<0)tname=names[0];
+ var html='<div class="seg">'+["年度別","タイトル別"].map(function(s){return '<button data-tview="'+s+'" aria-pressed="'+(s===tview)+'">'+s+"</button>"}).join("")+"</div>";
+ if(tview==="年度別"){
+  var list=prizes.filter(function(t){return t.year===tyear}),team=titles.filter(function(t){return t.year===tyear&&t.title==="チーム成績"})[0];
+  html+='<div class="filters"><label>年度 <select id="tyear">'+options(ys,tyear,"年")+"</select></label></div>"+(team?'<p class="sumline">チーム成績 '+esc(team.rec)+"</p>":"")+
+   awardRows("タイトル",uniq(list.map(function(t){return t.title})),list,function(t){return t.title});
+ }else{
+  var won=prizes.filter(function(t){return t.title===tname}),count={};
+  won.forEach(function(t){if(t.name!=="該当者なし"&&t.name!=="非公開")count[t.name]=(count[t.name]||0)+1});
+  var top=Object.keys(count).map(function(n){return {name:n,x:count[n]}});
+  html+='<div class="filters"><label>タイトル <select id="tname">'+options(names,tname,"")+"</select></label></div>"+
+   '<div class="card lead">'+ranking("受賞回数",top,function(p){return p.x},function(x){return x+"回"})+"</div>"+
+   awardRows("年度",uniq(won.map(function(t){return t.year})).sort().reverse(),won,function(t){return t.year});
+ }
+ view.innerHTML=html}
+// ---- 選手の詳細 ----
+// 打撃・投手の一覧と同じ計算で、その選手の通算と年度ごとの行を作る
+function yearly(calc,head,key){
+ var keep=period,rows=[];
+ ["通算"].concat(statYears()).forEach(function(y){
+  period=y;var r=calc().filter(function(p){return p.cells[0][0]===key})[0];
+  if(r)rows.push([y==="通算"?"通算":y+"年"].concat(r.cells.slice(2).map(cell)))});
+ period=keep;
+ return rows.length?table(["年度"].concat(head.slice(2)),rows):'<p class="note">記録はありません。</p>'}
+function playerTitles(key){
+ var mine=titles.filter(function(t){return t.name===key&&t.title!=="チーム成績"});
+ if(!mine.length)return '<p class="note">受賞したタイトルはありません。</p>';
+ var count={};mine.forEach(function(t){count[t.title]=(count[t.title]||0)+1});
+ var chips='<ul class="chips">'+Object.keys(count).map(function(n){return "<li>"+esc(n)+"<em>"+count[n]+"回</em></li>"}).join("")+"</ul>";
+ var ys=uniq(mine.map(function(t){return t.year})).sort().reverse();
+ return chips+'<div class="scroll"><table class="awards won"><thead><tr><th>年度</th><th>タイトル</th></tr></thead><tbody>'+ys.map(function(y){
+  return "<tr><td>"+esc(y)+"年</td><td>"+mine.filter(function(t){return t.year===y}).map(function(t){return "<span>"+esc(t.title)+(t.rec?"<small>"+esc(t.rec)+"</small>":"")+"</span>"}).join("")+"</td></tr>"}).join("")+"</tbody></table></div>"}
+// 打球方向と打席結果。打席ごとの記録がある(スコアシートから入力した)試合だけが対象
+var KINDS=[["安打",/^H/,"#c8102e"],["フライ（凡打）",/^(∧|S)$/,"#d98200"],["ライナー（凡打）",/^>$/,"#2f55c4"],["ゴロ（凡打）",/^(V|V2|V3|G)$/,"#1e8a3c"],["三振",/^K/,"#5b6675"],["四死球",/^(F|D)$/,"#8a5bb5"],["その他（失策・野選など）",/./,"#9aa8ba"]];
+// 守備位置番号 1〜9 の図の中の位置
+var SPOTS=[[160,172],[160,233],[228,168],[197,116],[92,168],[123,116],[58,82],[160,52],[262,82]];
+// 打球の種類。安打は、種類が記録されていれば(8∧H など)ここにも数える
+var BALLS=[["フライ",/^(∧|S)$/,"#b86e00"],["ライナー",/^>$/,"#2f55c4"],["ゴロ",/^(V|V2|V3|G)$/,"#1e8a3c"]];
+function ballType(p){var k=/^H/.test(p.k)?p.type:p.k;for(var i=0;i<BALLS.length;i++)if(BALLS[i][1].test(k))return i;return -1}
+function codesByYear(key){
+ var m={};
+ games.forEach(function(g){g.bat.forEach(function(b){if(b.name!==key)return;var y=g.id.slice(0,4);m[y]=(m[y]||[]).concat(b.codes.filter(String))})});
+ return m}
+function percent(n,total){return total?Math.round(n*100/total)+"%":"-"}
+var DOT={"フライ":"#d97706","ライナー":"#2563eb","ゴロ":"#16a34a","安打":"#dc2626","その他":"#64748b"};
+function field(balls){
+ var shown=spray==="hit"?balls.filter(function(p){return /^H/.test(p.k)}):balls,label=[];
+ var boxes=SPOTS.map(function(s,i){
+  var here=shown.filter(function(p){return +p.dir===i+1});if(!here.length)return "";
+  var rows=BALLS.map(function(t,j){return [String(here.filter(function(p){return ballType(p)===j}).length),t[2],t[0]]});
+  var hit=here.filter(function(p){return /^H/.test(p.k)}).length,other=here.filter(function(p){return !/^H/.test(p.k)&&ballType(p)<0}).length;
+  rows.push(["安"+hit,"#c8102e","安打"]);if(other)rows.push(["他"+other,"#5b6675","その他"]);
+  label.push(["投","捕","一","二","三","遊","左","中","右"][i]+"："+rows.map(function(r){return r[2]+r[0].replace(/[安他]/,"")}).join(" "));
+  return '<g transform="translate('+s[0]+" "+s[1]+')">'+rows.map(function(r,n){
+   var x=n<4?(n%2?10.5:-10.5):0,y=n<4?(n<2?-10.5:10.5):30,v=r[0].replace(/[安他]/,""),zero=v==="0";
+   if(zero)return '<circle cx="'+x+'" cy="'+y+'" r="3" fill="'+DOT[r[2]]+'" fill-opacity=".55"/>';
+   return '<circle cx="'+x+'" cy="'+y+'" r="9.5" fill="'+DOT[r[2]]+'" stroke="#fff" stroke-opacity=".9" stroke-width="1.2"/><text x="'+x+'" y="'+(y+4)+'" fill="'+"#fff"+'" font-size="11.5" font-weight="700" text-anchor="middle">'+v+"</text>"}).join("")+"</g>"}).join("");
+ return '<svg class="field" viewBox="0 0 320 272" role="img" aria-label="打球方向。'+label.join("、")+'">'+
+  '<defs><radialGradient id="fg" cx="160" cy="250" r="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1d4470"/><stop offset="1" stop-color="#0b1f36"/></radialGradient></defs>'+
+  '<path d="M160 250L4 94A221 221 0 0 1 316 94Z" fill="url(#fg)"/>'+
+  '<g fill="none" stroke="#fff" stroke-linejoin="round"><path d="M4 94A221 221 0 0 1 316 94" stroke="#ffd447" stroke-width="2"/><path d="M160 250L4 94M160 250L316 94" stroke-opacity=".45" stroke-width="1.2"/><path d="M86 176A93 93 0 0 1 234 176" stroke-opacity=".22" stroke-width="1.2"/><path d="M160 239L112 191L160 143L208 191Z" stroke-opacity=".3" stroke-width="1.2"/></g>'+boxes+"</svg>"+
+  '<p class="legend">'+["フライ","ライナー","ゴロ","安打"].map(function(n){return '<span><i style="background:'+DOT[n]+'"></i>'+n+"</span>"}).join("")+"</p>"}
+function tendency(key){
+ var by=codesByYear(key),ys=Object.keys(by).sort().reverse();
+ if(!ys.length)return '<p class="note">打席ごとの記録がある試合がありません。</p>';
+ if(ys.indexOf(syear)<0)syear=ys[0];
+ var all=by[syear].map(parse),balls=all.filter(function(p){return p.dir&&!/^(K|F|D)/.test(p.k)||p.k==="FC"&&p.dir});
+ var left=KINDS.map(function(){return 0});
+ all.forEach(function(p){for(var i=0;i<KINDS.length;i++)if(KINDS[i][1].test(p.k)){left[i]++;break}});
+ var share=function(name,re){return "<div><dt>"+name+"</dt><dd>"+percent(balls.filter(function(p){return re.test(p.dir)}).length,balls.length)+"</dd></div>"};
+ return '<div class="filters"><label>シーズン <select id="syear">'+options(ys,syear,"年")+"</select></label></div>"+
+  '<div class="seg">'+[["all","すべての打球"],["hit","安打"]].map(function(s){return '<button data-spray="'+s[0]+'" aria-pressed="'+(s[0]===spray)+'">'+s[1]+"</button>"}).join("")+"</div>"+
+  '<div class="card spraycard">'+field(balls)+
+  '<dl class="stats five">'+share("左方向",/^[567]$/)+share("中方向",/^[128]$/)+share("右方向",/^[349]$/)+share("内野",/^[1-6]$/)+share("外野",/^[7-9]$/)+"</dl>"+
+  '<p class="sumline">打席結果（'+all.length+"打席）</p><ul class=\"bars\">"+KINDS.map(function(k,i){
+   return "<li><span>"+k[0]+'</span><i><b style="width:'+(all.length?left[i]*100/all.length:0)+"%;background:"+k[2]+'"></b></i><em>'+left[i]+"</em><em>"+percent(left[i],all.length)+"</em></li>"}).join("")+"</ul></div>"+
+  '<p class="note">スコアシートから入力した試合だけの集計です。図の丸の色は打球の種類と安打の数を表します。安打の打球の種類は、記録がある打席だけフライ・ライナー・ゴロにも数えます。左・中・右などの割合は、「安打」を選んでも全打球の値です。</p>'}
+function profile(m){
+ view.innerHTML='<div class="gd"><button class="link back" data-back="1">← 選手名鑑に戻る</button>'+
+  '<div class="board"><p class="when">背番号 '+esc(m.no||"-")+'</p><p class="pname">'+esc(m.name)+'</p><p class="when">'+esc([m.pos,m.hand?"投打 "+m.hand:""].filter(String).join("　"))+"</p></div>"+
+  "<h3>打撃成績</h3>"+yearly(batting,COLS.打撃,m.key)+
+  "<h3>打球方向と結果</h3>"+tendency(m.key)+
+  "<h3>投手成績</h3>"+yearly(pitching,COLS.投手,m.key)+
+  '<p class="note">年度別は2007年以降です。通算には2006年以前の記録も含みます。表は横にスクロールできます。</p>'+
+  "<h3>タイトル</h3>"+playerTitles(m.key)+"</div>"}
+// ブログから取り込んだ試合の詳細(スコアと動画のみ)
+function pastDetail(g){
+ view.innerHTML='<div class="gd">'+backButton()+board(g)+videos(g)+(hasVideo(g)?"":'<p class="note">この試合の動画は登録されていません。</p>')+"</div>"}
+function draw(){
+ var g=games.concat(past.games).filter(function(x){return (x.key||x.id)===open})[0];
+ g?(g.bat?detail(g):pastDetail(g)):tab==="トップ"?home():tab==="選手名鑑"?(function(){var m=members.filter(function(x){return x.key===player})[0];m?profile(m):roster()})():tab==="タイトル"?awards():list();
+ if(isSub(tab))lastSub=tab;
+ subnav.hidden=!isSub(tab);
+ Array.prototype.forEach.call(nav.children,function(b){b.setAttribute("aria-pressed",b.value===(isSub(tab)?"成績":tab))});
+ Array.prototype.forEach.call(subnav.children,function(b){b.setAttribute("aria-pressed",b.value===tab)})}
+// 上の段は3つ。「成績」を選ぶと下の段に4つ出る
+var SUBS=[["試合","試合"],["打撃","打撃成績"],["投手","投手成績"],["タイトル","タイトル"]],lastSub="試合";
+function isSub(t){return SUBS.some(function(s){return s[0]===t})}
+function addButton(box,label,value,pick){var b=document.createElement("button");b.textContent=label;b.value=value;b.onclick=function(){tab=pick();key=null;open=null;player=null;draw()};box.appendChild(b)}
+["トップ","成績","選手名鑑"].forEach(function(t){addButton(nav,t,t,function(){return t==="成績"?lastSub:t})});
+SUBS.forEach(function(s){addButton(subnav,s[1],s[0],function(){return s[0]})});
+view.addEventListener("click",function(e){
+ var s=e.target.closest("[data-sort]"),g=e.target.closest("[data-game]");
+ var sp=e.target.closest("[data-spray]");
+ if(e.target.closest("[data-teamall]")){teamAll=!teamAll;draw();return}
+ if(sp){spray=sp.dataset.spray;draw();return}
+ var tv=e.target.closest("[data-tview]");
+ if(tv){tview=tv.dataset.tview;draw();return}
+ var pl=e.target.closest("[data-player]");
+ if(pl){player=pl.dataset.player;draw();scrollTo(0,0);return}
+ var go=e.target.closest("[data-go]"),sd=e.target.closest("[data-side]");
+ // 個人成績・試合結果の見出しから、同じ期間のタブへ
+ if(go){tab=go.dataset.go;if(tab!=="試合")period=lyear;key=null;open=null;draw();scrollTo(0,0)}
+ else if(sd){side=sd.dataset.side;draw()}
+ else if(s){var i=+s.dataset.sort;if(i===key)dir=-dir;else{key=i;dir=(["選手","背番号","相手","失点率","失点","失策","区分","大会名"].indexOf(COLS[tab][i])>=0||(tab==="打撃"&&COLS[tab][i]==="三振")||(tab==="投手"&&(COLS[tab][i]==="四死球"||COLS[tab][i]==="被安打")))?1:-1}draw()}
+ else if(g){open=g.dataset.game;draw();scrollTo(0,0)}
+ else if(e.target.closest("[data-back]")){open=null;player=null;draw()}});
+view.addEventListener("input",function(e){if(e.target.id!=="opp")return;opp=e.target.value;var rows=gameRows();sortRows(rows);view.querySelector("tbody").innerHTML=body(rows);document.getElementById("count").textContent=record(found())});
+view.addEventListener("change",function(e){if(e.target.id==="type"){type=e.target.value;draw()}else if(e.target.id==="q"){onlyQ=e.target.checked;draw()}else if(e.target.id==="syear"){syear=e.target.value;draw()}else if(e.target.id==="tyear"){tyear=e.target.value;draw()}else if(e.target.id==="tname"){tname=e.target.value;draw()}else if(e.target.id==="period"){period=e.target.value;draw()}});
+var API="https://script.google.com/macros/s/AKfycbzyOTOo_VTsdkcCxmEaf50LT583hW_9ld5F_N6Hi60m9sBc8y_aaqsRCubo2VXsd3h4/exec?api=1";
+function onData(d){
+ games=d.games;members=d.members;titles=d.titles;past=d.past;numbers=d.numbers;period=years()[0]||"通算";
+ var all=games.concat(past.games),first=all.map(function(g){return g.id.slice(0,4)}).sort()[0];
+ document.getElementById("rec").textContent=all.length?first+"年以降 "+record(all):"";
+ draw()}
+function onFail(e){view.textContent="読み込めませんでした。時間をおいて再読み込みしてください。（"+e.message+"）"}
+// Apps Script上ではそのまま、GitHub Pagesではログイン情報を送らずに取得する
+if(window.google&&google.script)google.script.run.withSuccessHandler(onData).withFailureHandler(onFail).getData();
+else fetch(API,{credentials:"omit"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(onData).catch(onFail);
+</script>
+</body>
+</html>
